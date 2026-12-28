@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LINE ASSIST | Çekici Sürücüsü Operasyon Terminali</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+    <!-- ÜST BAR -->
+    <header class="topbar">
+        <a href="/driver.html" class="brand-wrap">
+            <div class="logo-badge"><img src="/images/logo.png" alt="Line Assist" /></div>
+            <div class="brand-title">
+                <h1><span class="navy-text">LINE</span><span class="orange-text">ASSIST</span></h1>
+                <span class="brand-subtitle">Çekici Sürücüsü Görev Terminali • lineassist.com.tr • v1.1.2</span>
+            </div>
+        </a>
+        <div class="topbar-right">
+            <a href="/profile.html" id="driverIdentityPill" class="user-pill-link" title="Sürücü Profilimi Görüntüle ve Güncelle">
+                <span id="driverHeaderAvatar" class="header-avatar">👨‍✈️</span>
+                <span id="driverHeaderName">Kaptan Yükleniyor...</span>
+            </a>
+            <button id="btnDutyStatus" class="btn-ghost" onclick="toggleMyDuty()">🟢 Mesaide</button>
+            <button class="btn-logout" onclick="LineAssistAuth.logoutAndRedirect()">Çıkış Yap</button>
+        </div>
+    </header>
+
+    <!-- SÜRÜCÜ EKRANI -->
+    <main class="app-layout">
+        <section class="sidebar-pane">
+            <!-- SÜRÜCÜ ÖZET KARTI -->
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <strong id="drvTruckTitle" style="color:#0a365a;font-size:0.95rem;">--</strong>
+                        <div id="drvLocationLabel" style="font-size:0.77rem;color:#64748b;margin-top:2px;">Konum güncelleniyor...</div>
+                    </div>
+                    <button class="btn-navy" style="padding:7px 11px;font-size:0.77rem;" onclick="syncMyRealGps()">📍 Mevcut Konumumu Gönder</button>
+                </div>
+
+                <div class="grid-3 mt-12">
+                    <div style="background:#f8fafc;padding:9px;border-radius:9px;text-align:center;border:1px solid #e2e8f0;">
+                        <small style="font-size:0.68rem;color:#64748b;">Puanım</small>
+                        <strong id="drvKpiRating" style="display:block;color:#0a365a;">⭐ 5.0</strong>
+                    </div>
+                    <div style="background:#f8fafc;padding:9px;border-radius:9px;text-align:center;border:1px solid #e2e8f0;">
+                        <small style="font-size:0.68rem;color:#64748b;">Tamamlanan</small>
+                        <strong id="drvKpiJobs" style="display:block;color:#0a365a;">0</strong>
+                    </div>
+                    <div style="background:#f8fafc;padding:9px;border-radius:9px;text-align:center;border:1px solid #e2e8f0;">
+                        <small style="font-size:0.68rem;color:#64748b;">Hakediş Cüzdanı</small>
+                        <strong id="drvKpiWallet" style="display:block;color:#10b981;">0 ₺</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AKTİF SÜRÜŞ & KURTARMA GÖREVİ -->
+            <div id="driverActiveJobCard" class="card hidden" style="border:2px solid #0a365a;background:#f0f7ff;"></div>
+
+            <!-- BEKLEYEN ÇEKİCİ İSTEKLERİ -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📡 Gelen Çekici İstekleri</h2>
+                </div>
+                <div id="incomingRequestsContainer"></div>
+            </div>
+
+            <!-- TAMAMLADIĞIM SÜRÜŞLER -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>✅ Tamamladığım Çekici Görevleri</h3>
+                </div>
+                <div id="completedJobsContainer"></div>
+            </div>
+        </section>
+
+        <!-- SAĞ GOOGLE MAPS PANELİ -->
+        <section class="map-pane">
+            <div id="googleMapCanvas"></div>
+        </section>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/driver.js"></script>
+</body>
+</html>

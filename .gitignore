@@ -1,0 +1,15 @@
+# Standalone build outputs (packaged in releases/ and GitHub Releases)
+bin/
+obj/
+publish/
+installer/**/bin/
+installer/**/obj/
+installer/**/payload.zip
+
+# Runtime database & user uploads
+App_Data/*.db-shm
+App_Data/*.db-wal
+wwwroot/uploads/avatars/*
+!wwwroot/uploads/avatars/.gitkeep
+.vs/
+*.user

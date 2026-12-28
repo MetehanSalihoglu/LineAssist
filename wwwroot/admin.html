@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LINE ASSIST | Kurumsal Yönetim, Filo &amp; Denetim Merkezi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+    <!-- ÜST BAR -->
+    <header class="topbar">
+        <a href="/" class="brand-wrap">
+            <div class="logo-badge"><img src="/images/logo.png" alt="Line Assist" /></div>
+            <div class="brand-title">
+                <h1><span class="navy-text">LINE</span><span class="orange-text">ASSIST</span></h1>
+                <span class="brand-subtitle">Kurumsal Yönetim • lineassist.com.tr • v1.1.2</span>
+            </div>
+        </a>
+        <div class="topbar-right">
+            <a href="/profile.html" id="adminUserPill" class="user-pill-link hidden" title="Yönetici Profilimi Güncelle">
+                <span id="adminHeaderAvatar" class="header-avatar">🛡️</span>
+                <span id="adminHeaderName">Yönetici</span>
+            </a>
+            <a href="/" class="btn-ghost" style="text-decoration:none;">🏠 Ana Ekran</a>
+            <button id="btnAdminLogout" class="btn-logout hidden" onclick="LineAssistAuth.logoutAndRedirect()">Çıkış Yap</button>
+        </div>
+    </header>
+
+    <!-- YÖNETİCİ GÜVENLİ GİRİŞ KAPISI -->
+    <div id="adminLoginGate" style="padding:48px 20px;">
+        <div class="auth-modal-card">
+            <h2 style="color:#0a365a;margin-bottom:6px;">🛡️ Kurumsal Yönetici Girişi</h2>
+            <p style="font-size:0.84rem;color:#64748b;margin-bottom:16px;">
+                Bu alan yalnızca yetkili LINE ASSIST yöneticilerine açıktır. Tüm giriş denemeleri ve işlemler güvenlik denetim günlüğüne (AuditLog) kaydedilmektedir.
+            </p>
+            <form onsubmit="handleAdminLogin(event)">
+                <div>
+                    <label class="field-label">Kurumsal Yönetici E-Posta</label>
+                    <input id="admEmail" type="email" class="input-control" placeholder="info@lineassist.com.tr" autocomplete="username" required />
+                </div>
+                <div class="mt-10">
+                    <label class="field-label">Yönetici Şifresi</label>
+                    <input id="admPwd" type="password" class="input-control" placeholder="••••••••" autocomplete="current-password" required />
+                </div>
+                <button type="submit" class="btn-navy w-full mt-14">Güvenli Giriş Yap ➔</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- YÖNETİCİ ANA KONTROL PANELİ -->
+    <main id="adminDashboardContent" class="admin-container hidden">
+        <!-- ÜST KPI KARTLARI -->
+        <div id="adminKpiGrid" class="kpi-row"></div>
+
+        <!-- YÖNETİCİ SEKMELERİ -->
+        <div class="admin-tabs">
+            <button class="admin-tab-btn active" data-atab="fleet" onclick="switchAdminTab('fleet')">🚛 Canlı Filo &amp; Sürücüler</button>
+            <button class="admin-tab-btn" data-atab="vehicles" onclick="switchAdminTab('vehicles')">🛻 Çekici Araç Envanteri (Düzenle/Ekle/Sil)</button>
+            <button class="admin-tab-btn" data-atab="requests" onclick="switchAdminTab('requests')">🚨 Çekici İstekleri</button>
+            <button class="admin-tab-btn" data-atab="customers" onclick="switchAdminTab('customers')">👥 Müşteriler</button>
+            <button class="admin-tab-btn" data-atab="logs" onclick="switchAdminTab('logs')">📜 Sistem İşlem Logları</button>
+            <button class="admin-tab-btn" data-atab="database" onclick="switchAdminTab('database')">🗄️ Veritabanları (drivers.db &amp; lineassist.db)</button>
+            <button class="admin-tab-btn" data-atab="settings" onclick="switchAdminTab('settings')">🗺️ Harita &amp; Sistem Ayarları</button>
+        </div>
+
+        <!-- SEKME 1: CANLI FİLO HARİTASI & SÜRÜCÜLER -->
+        <section id="atab-fleet" class="admin-tab-pane">
+            <div style="display:grid;grid-template-columns: 1fr 430px;gap:16px;margin-bottom:16px;">
+                <div class="card" style="padding:0;overflow:hidden;position:relative;height:430px;">
+                    <div id="googleMapCanvas" style="width:100%;height:100%;"></div>
+                </div>
+
+                <!-- YENİ SÜRÜCÜ VE ÇEKİCİ EKLEME -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>➕ Yeni Sürücü Ekle (drivers.db)</h3>
+                    </div>
+                    <form onsubmit="handleCreateDriver(event)">
+                        <div class="grid-2">
+                            <div>
+                                <label class="field-label">Sürücü Ad Soyad</label>
+                                <input id="newDrvName" class="input-control" placeholder="Ad Soyad" required />
+                            </div>
+                            <div>
+                                <label class="field-label">Telefon</label>
+                                <input id="newDrvPhone" class="input-control" placeholder="05XX..." required />
+                            </div>
+                        </div>
+                        <div class="grid-2 mt-8">
+                            <div>
+                                <label class="field-label">Giriş E-Postası</label>
+                                <input id="newDrvEmail" type="email" class="input-control" placeholder="surucu@lineassist.com.tr" required />
+                            </div>
+                            <div>
+                                <label class="field-label">Giriş Şifresi</label>
+                                <input id="newDrvPwd" type="password" class="input-control" placeholder="En az 4 karakter" required />
+                            </div>
+                        </div>
+                        <div class="mt-8">
+                            <label class="field-label">Envanterden Mevcut Çekici Ata (Veya Yeni Gir)</label>
+                            <select id="newDrvExistingVehicle" class="input-control" onchange="onPickExistingVehicleForNewDriver()"></select>
+                        </div>
+                        <div id="newDriverVehicleFields">
+                            <div class="grid-2 mt-8">
+                                <div>
+                                    <label class="field-label">Yeni Çekici Plakası</label>
+                                    <input id="newTruckPlate" class="input-control" placeholder="34 LA 505" />
+                                </div>
+                                <div>
+                                    <label class="field-label">Çekici Sınıfı</label>
+                                    <select id="newTruckCat" class="input-control">
+                                        <option value="0">Kayar Kasa Kurtarıcı</option>
+                                        <option value="1">Ağır Hizmet Vinçli</option>
+                                        <option value="2">MotoRescue</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mt-8">
+                                <label class="field-label">Çekici Marka &amp; Model</label>
+                                <input id="newTruckModel" class="input-control" placeholder="Mercedes-Benz Atego 1518" />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-orange w-full mt-12">Sürücüyü Kaydet</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>👨‍✈️ Çekici Sürücüleri (Elle Düzenle / Kaldır)</h2>
+                </div>
+                <div class="data-table-wrap" id="adminDriversTable"></div>
+            </div>
+        </section>
+
+        <!-- SEKME 2: ÇEKİCİ ARAÇ ENVANTERİ (ELLE DÜZENLE / EKLE / KALDIR) -->
+        <section id="atab-vehicles" class="admin-tab-pane hidden">
+            <div class="card" style="margin-bottom:14px;">
+                <div class="card-header">
+                    <h3>➕ Envantere Bağımsız Yeni Çekici Aracı Ekle</h3>
+                </div>
+                <form onsubmit="handleCreateStandaloneVehicle(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;">
+                    <div>
+                        <label class="field-label">Plaka</label>
+                        <input id="addVehPlate" class="input-control" placeholder="34 LA 990" required />
+                    </div>
+                    <div>
+                        <label class="field-label">Marka &amp; Model</label>
+                        <input id="addVehModel" class="input-control" placeholder="Isuzu NPR Kurtarıcı" required />
+                    </div>
+                    <div>
+                        <label class="field-label">Kategori</label>
+                        <select id="addVehCat" class="input-control">
+                            <option value="0">Kayar Kasa</option>
+                            <option value="1">Ağır Hizmet Vinçli</option>
+                            <option value="2">MotoRescue</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Tonaj</label>
+                        <input id="addVehTon" type="number" step="0.5" value="4.5" class="input-control" required />
+                    </div>
+                    <div>
+                        <label class="field-label">Açılış (₺)</label>
+                        <input id="addVehBase" type="number" value="850" class="input-control" required />
+                    </div>
+                    <div>
+                        <label class="field-label">KM Başı (₺)</label>
+                        <input id="addVehKm" type="number" value="45" class="input-control" required />
+                    </div>
+                    <button type="submit" class="btn-orange">+ Envantere Ekle</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>🛻 Çekici Araç Envanteri — Tüm Alanları Doğrudan Tabloda Elle Düzenleyip Kaydedebilirsiniz</h2>
+                </div>
+                <div class="data-table-wrap" id="adminVehiclesTable"></div>
+            </div>
+        </section>
+
+        <!-- SEKME 3: TÜM ÇEKİCİ İSTEKLERİ -->
+        <section id="atab-requests" class="admin-tab-pane hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🚨 Tüm Çekici Çağrıları (Elle Düzenle / Kaldır)</h2>
+                </div>
+                <div class="data-table-wrap" id="adminRequestsTable"></div>
+            </div>
+        </section>
+
+        <!-- SEKME 4: MÜŞTERİLER -->
+        <section id="atab-customers" class="admin-tab-pane hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2>👥 Müşteri Kayıtları (Elle Düzenle / Kaldır)</h2>
+                </div>
+                <div class="data-table-wrap" id="adminCustomersTable"></div>
+            </div>
+        </section>
+
+        <!-- SEKME 5: SİSTEM İŞLEM VE DENETİM LOGLARI (AUDIT LOGS) -->
+        <section id="atab-logs" class="admin-tab-pane hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>📜 Sistem İşlem ve Denetim Logları (Audit Logs)</h2>
+                        <small style="color:#64748b;">Eklenen, düzenlenen, kaldırılan tüm sürücü, çekici, müşteri, talep ve güvenlik işlemlerinin değiştirilemez kaydı</small>
+                    </div>
+                </div>
+                <div class="data-table-wrap" id="adminAuditLogsTable"></div>
+            </div>
+        </section>
+
+        <!-- SEKME 6: VERİTABANLARI (drivers.db & lineassist.db) -->
+        <section id="atab-database" class="admin-tab-pane hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>🗄️ Sistem Veritabanları (Sürücü Veritabanı &amp; Ana Veritabanı)</h2>
+                        <small id="dbMetaInfo" style="color:#64748b;"></small>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <button type="button" class="btn-navy" onclick="exportAdminReportPdf()">📄 Operasyon Raporu (.PDF)</button>
+                        <select id="dbTablePicker" class="input-control" style="width:275px;" onchange="renderSelectedDbTable()">
+                            <option value="Drivers (drivers.db)">drivers.db ➔ Drivers (Sürücüler)</option>
+                            <option value="TowVehicles (drivers.db)">drivers.db ➔ TowVehicles (Çekici Araçları)</option>
+                            <option value="AuditLogs (lineassist.db)">lineassist.db ➔ AuditLogs (İşlem Logları)</option>
+                            <option value="TowRequests (lineassist.db)">lineassist.db ➔ TowRequests (Çekici İstekleri)</option>
+                            <option value="Users (lineassist.db)">lineassist.db ➔ Users (Müşteri &amp; Admin)</option>
+                            <option value="CustomerVehicles (lineassist.db)">lineassist.db ➔ CustomerVehicles</option>
+                            <option value="AppSettings (lineassist.db)">lineassist.db ➔ AppSettings</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="data-table-wrap" id="rawDbTableContainer"></div>
+            </div>
+        </section>
+
+        <!-- SEKME 7: GOOGLE MAPS AYARLARI -->
+        <section id="atab-settings" class="admin-tab-pane hidden">
+            <div class="card" style="max-width:680px;">
+                <div class="card-header">
+                    <h2>🗺️ Google Maps Platform API Anahtarı Yapılandırması</h2>
+                </div>
+                <p style="font-size:0.86rem;color:#475569;line-height:1.55;margin-bottom:14px;">
+                    Google hesabınıza ait <strong>Google Maps API Key</strong> bilgisini buradan güvenli olarak güncelleyebilirsiniz. Canlı harita, adres çözümleme ve anlık yol süresi hesaplaması bu anahtar üzerinden çalışır.
+                </p>
+                <form onsubmit="handleSaveGoogleMapsKey(event)">
+                    <label class="field-label">Google Maps API Key</label>
+                    <input id="inputMapsApiKey" type="password" class="input-control" placeholder="AIzaSy..." required />
+                    <button type="submit" class="btn-orange mt-12">💾 API Anahtarını Kaydet ve Haritayı Etkinleştir</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- GENEL DÜZENLEME MODALI -->
+    <div id="adminEditModal" class="maps-key-overlay hidden" style="position:fixed;z-index:2500;">
+        <div class="maps-key-card" style="max-width:580px;max-height:90vh;overflow-y:auto;">
+            <div class="card-header">
+                <h2 id="editModalTitle">Kaydı Düzenle</h2>
+                <button type="button" class="btn-ghost" onclick="closeEditModal()">✕ Kapat</button>
+            </div>
+            <div id="editModalBody"></div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

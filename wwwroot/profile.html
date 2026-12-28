@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LINE ASSIST | Kullanıcı &amp; Sürücü Profil Bilgilerim</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+    <!-- ÜST BAR -->
+    <header class="topbar">
+        <a id="brandBackLink" href="/" class="brand-wrap">
+            <div class="logo-badge"><img src="/images/logo.png" alt="Line Assist" /></div>
+            <div class="brand-title">
+                <h1><span class="navy-text">LINE</span><span class="orange-text">ASSIST</span></h1>
+                <span class="brand-subtitle">Hesap &amp; Kişisel Profil Yönetimi • lineassist.com.tr • v1.1.2</span>
+            </div>
+        </a>
+        <div class="topbar-right">
+            <a id="btnBackToPanel" href="/" class="btn-ghost" style="text-decoration:none;">← Operasyon Ekranına Dön</a>
+            <a href="/profile.html" id="headerProfileChip" class="user-pill-link" title="Profil Bilgilerim">
+                <span id="headerAvatarBox" class="header-avatar">👤</span>
+                <span id="headerUserName">Profilim</span>
+            </a>
+            <button class="btn-logout" onclick="LineAssistAuth.logoutAndRedirect()">Çıkış Yap</button>
+        </div>
+    </header>
+
+    <!-- PROFİL ANA İÇERİĞİ -->
+    <main class="profile-page-wrap">
+        <div class="profile-grid">
+            <!-- SOL KART: PROFİL FOTOĞRAFI & HESAP ÖZETİ -->
+            <aside class="card avatar-hero-box">
+                <div id="avatarPreviewBox" class="profile-avatar-xl">👤</div>
+                <h2 id="summaryFullName" style="color:#0a365a;font-size:1.22rem;">Yükleniyor...</h2>
+                <span id="summaryRoleBadge" class="status-pill orange" style="margin-top:6px;">Rol</span>
+
+                <div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                    <label class="photo-upload-label">
+                        📷 Fotoğraf Yükle / Değiştir
+                        <input id="photoFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" class="hidden" onchange="handlePhotoSelected(event)" />
+                    </label>
+                    <button id="btnRemovePhoto" type="button" class="btn-danger-outline hidden" onclick="handleRemovePhoto()">Kaldır</button>
+                </div>
+                <small style="display:block;color:#64748b;font-size:0.72rem;margin-top:6px;">JPG, PNG veya WEBP • Maks. 5 MB</small>
+
+                <div id="summaryMetaList" class="profile-meta-list"></div>
+            </aside>
+
+            <!-- SAĞ SÜTUN: KİŞİSEL BİLGİLER, ROL BİLGİLERİ, ARAÇLAR VE ŞİFRE -->
+            <section>
+                <!-- 1. KİŞİSEL BİLGİLER FORMU -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>👤 Kişisel Bilgilerim</h2>
+                        <span style="font-size:0.75rem;color:#64748b;">Hesap ve iletişim bilgileriniz güvenle saklanır</span>
+                    </div>
+
+                    <form onsubmit="handleSaveProfile(event)">
+                        <div class="grid-2">
+                            <div>
+                                <label class="field-label">Ad Soyad *</label>
+                                <input id="pfFullName" type="text" class="input-control" required />
+                            </div>
+                            <div>
+                                <label class="field-label">Cep Telefonu *</label>
+                                <input id="pfPhone" type="tel" class="input-control" required />
+                            </div>
+                        </div>
+
+                        <div class="grid-2 mt-10">
+                            <div>
+                                <label class="field-label">E-Posta Adresi</label>
+                                <input id="pfEmail" type="email" class="input-control" placeholder="ornek@eposta.com" />
+                            </div>
+                            <div>
+                                <label class="field-label">T.C. Kimlik / Vergi No</label>
+                                <input id="pfNationalId" type="text" class="input-control" maxlength="11" placeholder="11 Haneli Kimlik No" />
+                            </div>
+                        </div>
+
+                        <div class="grid-3 mt-10">
+                            <div>
+                                <label class="field-label">Doğum Tarihi</label>
+                                <input id="pfBirthDate" type="date" class="input-control" />
+                            </div>
+                            <div>
+                                <label class="field-label">Şehir / İl</label>
+                                <input id="pfCity" type="text" class="input-control" placeholder="Örn: İstanbul" />
+                            </div>
+                            <div>
+                                <label class="field-label">Kan Grubu</label>
+                                <select id="pfBloodGroup" class="input-control">
+                                    <option value="">Belirtilmedi</option>
+                                    <option value="A Rh+">A Rh+</option>
+                                    <option value="A Rh-">A Rh-</option>
+                                    <option value="B Rh+">B Rh+</option>
+                                    <option value="B Rh-">B Rh-</option>
+                                    <option value="AB Rh+">AB Rh+</option>
+                                    <option value="AB Rh-">AB Rh-</option>
+                                    <option value="0 Rh+">0 Rh+</option>
+                                    <option value="0 Rh-">0 Rh-</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid-2 mt-10">
+                            <div>
+                                <label class="field-label">Açık Adres / Bölge</label>
+                                <input id="pfAddressDetail" type="text" class="input-control" placeholder="Mahalle, Cadde, İlçe..." />
+                            </div>
+                            <div>
+                                <label class="field-label">Acil Durum İletişim Kişisi &amp; Tel</label>
+                                <input id="pfEmergency" type="text" class="input-control" placeholder="Örn: Eş / Yakın - 0532..." />
+                            </div>
+                        </div>
+
+                        <div class="mt-10">
+                            <label class="field-label">Hakkımda / Operasyon Notu</label>
+                            <input id="pfBio" type="text" class="input-control" placeholder="Kısa bilgi veya özel not..." />
+                        </div>
+
+                        <!-- MİSAFİR MÜŞTERİYİ TAM ÜYELİĞE YÜKSELTME ALANI -->
+                        <div id="guestUpgradeBox" class="loc-group mt-12 hidden" style="background:#fff7ed;border-color:#fed7aa;">
+                            <strong style="color:#9a3412;font-size:0.84rem;">✨ Misafir Oturumunuzu Kalıcı Üyeliğe Dönüştürün (Opsiyonel)</strong>
+                            <p style="font-size:0.77rem;color:#7c2d12;margin-top:3px;">Yukarıya e-posta adresinizi yazıp aşağıdan bir şifre belirlerseniz hesabınız kalıcı üyeliğe yükseltilir.</p>
+                            <div class="mt-8">
+                                <label class="field-label">Üyelik Şifresi Belirleyin</label>
+                                <input id="pfGuestUpgradePwd" type="password" class="input-control" placeholder="En az 4 karakter şifre..." />
+                            </div>
+                        </div>
+
+                        <!-- MÜŞTERİYE ÖZEL KASKO BİLGİLERİ -->
+                        <div id="customerExtraFields" class="loc-group mt-12 hidden">
+                            <div class="loc-group-title">🛡️ Kasko &amp; Yol Yardım Poliçe Bilgileri</div>
+                            <div class="grid-2">
+                                <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:700;cursor:pointer;">
+                                    <input id="pfHasInsurance" type="checkbox" />
+                                    <span>Aktif Kasko / Yol Yardım Poliçem Var</span>
+                                </label>
+                                <div>
+                                    <input id="pfPolicyNo" type="text" class="input-control" placeholder="Poliçe No (Örn: LA-KASKO-2026)" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SÜRÜCÜYE ÖZEL MESLEKİ & ÇEKİCİ BİLGİLERİ -->
+                        <div id="driverExtraFields" class="loc-group mt-12 hidden">
+                            <div class="loc-group-title">🚛 Çekici Sürücüsü Mesleki &amp; Araç Bilgileri</div>
+                            <div class="grid-2">
+                                <div>
+                                    <label class="field-label">Ehliyet &amp; SRC Belge Sınıfı</label>
+                                    <input id="pfLicenseCode" type="text" class="input-control" placeholder="SRC-4 / CE Sınıfı" />
+                                </div>
+                                <div>
+                                    <label class="field-label">Deneyim (Yıl)</label>
+                                    <input id="pfExperienceYears" type="number" min="0" max="60" class="input-control" />
+                                </div>
+                            </div>
+                            <div class="mt-8">
+                                <label class="field-label">Hakediş Ödemeleri İçin IBAN</label>
+                                <input id="pfIban" type="text" class="input-control" placeholder="TR00 0000 0000 0000 0000 0000 00" />
+                            </div>
+                            <div class="grid-2 mt-8">
+                                <div>
+                                    <label class="field-label">Çekici Plakası</label>
+                                    <input id="pfTruckPlate" type="text" class="input-control" />
+                                </div>
+                                <div>
+                                    <label class="field-label">Çekici Marka &amp; Modeli</label>
+                                    <input id="pfTruckModel" type="text" class="input-control" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- YÖNETİCİYE ÖZEL UNVAN -->
+                        <div id="adminExtraFields" class="loc-group mt-12 hidden">
+                            <label class="field-label">Yönetici Görev Unvanı</label>
+                            <input id="pfAdminTitle" type="text" class="input-control" />
+                        </div>
+
+                        <button type="submit" class="btn-orange mt-16">💾 Bilgilerimi Güncelle ve Kaydet</button>
+                    </form>
+                </div>
+
+                <!-- 2. MÜŞTERİ KAYITLI ARAÇLARI YÖNETİMİ -->
+                <div id="customerVehiclesCard" class="card hidden">
+                    <div class="card-header">
+                        <h3>🚗 Kayıtlı Araçlarım</h3>
+                        <span style="font-size:0.75rem;color:#64748b;">Çekici çağırırken tek tıkla seçebilirsiniz</span>
+                    </div>
+                    <div id="myVehiclesList"></div>
+
+                    <form class="mt-14" style="border-top:1px solid #e2e8f0;padding-top:12px;" onsubmit="handleAddVehicle(event)">
+                        <label class="field-label">Yeni Araç Ekle</label>
+                        <div class="grid-3">
+                            <input id="newVehPlate" type="text" class="input-control" placeholder="Plaka (34 ABC 99)" required />
+                            <input id="newVehModel" type="text" class="input-control" placeholder="Marka/Model (Honda Civic)" required />
+                            <input id="newVehColor" type="text" class="input-control" placeholder="Renk (Beyaz)" />
+                        </div>
+                        <div style="display:flex;gap:10px;margin-top:8px;">
+                            <select id="newVehType" class="input-control">
+                                <option value="0">Binek Otomobil (Sedan/HB)</option>
+                                <option value="1">SUV / 4x4 Arazi</option>
+                                <option value="2">Motosiklet</option>
+                                <option value="3">Hafif Ticari / Panelvan</option>
+                                <option value="4">Kamyon / Ağır Vasıta</option>
+                            </select>
+                            <button type="submit" class="btn-navy" style="white-space:nowrap;">+ Aracı Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 3. ŞİFRE DEĞİŞTİRME KARTI -->
+                <div id="passwordChangeCard" class="card">
+                    <div class="card-header">
+                        <h3>🔒 Giriş Şifremi Güncelle</h3>
+                    </div>
+                    <form onsubmit="handleChangePassword(event)">
+                        <div class="grid-2">
+                            <div>
+                                <label class="field-label">Mevcut Şifreniz</label>
+                                <input id="pwdCurrent" type="password" class="input-control" placeholder="••••••" required />
+                            </div>
+                            <div>
+                                <label class="field-label">Yeni Şifreniz</label>
+                                <input id="pwdNew" type="password" class="input-control" minlength="4" placeholder="En az 4 karakter" required />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-navy mt-12">Şifreyi Güncelle</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/profile.js"></script>
+</body>
+</html>

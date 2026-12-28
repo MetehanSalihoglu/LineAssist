@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LINE ASSIST | Giriş Seçimi — Müşteri veya Çekici Sürücüsü</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="portal-body">
+    <main class="portal-main">
+        <div class="portal-shell">
+            <!-- LOGO & BAŞLIK (Yetkili yönetici için 5 kez tıklama veya Ctrl+Shift+Y gizli erişimi) -->
+            <div class="portal-hero">
+                <div class="portal-logo-lg" onclick="onLogoSecretTap()" title="LINE ASSIST">
+                    <img src="/images/logo.png" alt="Line Assist Logo" />
+                </div>
+                <h1><span class="navy-text">LINE</span><span class="orange-text">ASSIST</span></h1>
+                <p>7/24 Yol Yardım &amp; Oto Kurtarma Platformuna Hoş Geldiniz. Lütfen devam etmek istediğiniz giriş türünü seçin.</p>
+            </div>
+
+            <!-- ADIM 1: MÜŞTERİ VEYA ÇEKİCİ SÜRÜCÜSÜ SEÇİMİ -->
+            <div id="stepRoleSelection" class="role-choice-grid">
+                <!-- MÜŞTERİ SEÇENEĞİ -->
+                <div class="role-card" onclick="openAuthBox('customer')">
+                    <div>
+                        <div class="role-badge-icon cust">🚗</div>
+                        <span class="role-tag guest-ok">✓ Misafir Olarak Devam Edilebilir</span>
+                        <h2>Müşteri Girişi / Çekici Çağır</h2>
+                        <p>Aracınız yolda mı kaldı? Üye girişi yaparak, yeni kayıt oluşturarak veya üye olmadan <strong>Misafir Müşteri</strong> olarak anında konumunuza çekici çağırın.</p>
+                    </div>
+                    <button class="btn-orange w-full">Müşteri Olarak Devam Et ➔</button>
+                </div>
+
+                <!-- ÇEKİCİ SÜRÜCÜSÜ SEÇENEĞİ -->
+                <div class="role-card" onclick="openAuthBox('driver')">
+                    <div>
+                        <div class="role-badge-icon drv">🚛</div>
+                        <span class="role-tag auth-req">🔒 Kayıtlı Sürücü Girişi Zorunlu</span>
+                        <h2>Çekici Sürücüsü Girişi</h2>
+                        <p>LineAssist kurtarıcı kaptanları için operasyon ekranı. Gelen çekici çağrılarını kabul etmek ve sürüşe çıkmak için yetkili sürücü hesabınızla giriş yapın.</p>
+                    </div>
+                    <button class="btn-navy w-full">Çekici Sürücü Girişi Yap ➔</button>
+                </div>
+            </div>
+
+            <!-- ADIM 2A: MÜŞTERİ GİRİŞ / MİSAFİR / KAYIT KUTUSU -->
+            <div id="customerAuthModal" class="auth-modal-card hidden">
+                <div class="card-header">
+                    <h2>🚗 Müşteri Girişi</h2>
+                    <button class="btn-ghost" onclick="backToRoleSelection()">← Geri</button>
+                </div>
+
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-ctab="guest" onclick="switchCustomerTab('guest')">Misafir Devam Et</button>
+                    <button class="auth-tab" data-ctab="login" onclick="switchCustomerTab('login')">Üye Girişi</button>
+                    <button class="auth-tab" data-ctab="register" onclick="switchCustomerTab('register')">Yeni Kayıt</button>
+                </div>
+
+                <!-- MİSAFİR FORMU -->
+                <form id="formCustomerGuest" onsubmit="handleGuestSubmit(event)">
+                    <p style="font-size:0.83rem;color:#64748b;margin-bottom:12px;">
+                        Şifre veya üyelik gerekmeden çekici sürücüsünün size ulaşabileceği iletişim bilginizi girerek hemen çekici çağırabilirsiniz.
+                    </p>
+                    <div>
+                        <label class="field-label">Adınız Soyadınız</label>
+                        <input id="guestName" type="text" class="input-control" placeholder="Örn: Mehmet Yılmaz" required />
+                    </div>
+                    <div class="mt-10">
+                        <label class="field-label">Cep Telefonunuz (Sürücü İletişimi İçin)</label>
+                        <input id="guestPhone" type="tel" class="input-control" placeholder="05XX XXX XX XX" required />
+                    </div>
+                    <button type="submit" class="btn-orange w-full mt-16">Misafir Olarak Çekici Çağır ➔</button>
+                </form>
+
+                <!-- ÜYE GİRİŞ FORMU -->
+                <form id="formCustomerLogin" class="hidden" onsubmit="handleCustomerLogin(event)">
+                    <div>
+                        <label class="field-label">E-Posta veya Telefon Numarası</label>
+                        <input id="custLoginId" type="text" class="input-control" placeholder="musteri@lineassist.com.tr" required />
+                    </div>
+                    <div class="mt-10">
+                        <label class="field-label">Şifre</label>
+                        <input id="custLoginPwd" type="password" class="input-control" placeholder="••••••" required />
+                    </div>
+                    <button type="submit" class="btn-orange w-full mt-14">Giriş Yap ➔</button>
+                </form>
+
+                <!-- YENİ ÜYE KAYIT FORMU -->
+                <form id="formCustomerRegister" class="hidden" onsubmit="handleCustomerRegister(event)">
+                    <div class="grid-2">
+                        <div>
+                            <label class="field-label">Ad Soyad</label>
+                            <input id="regName" type="text" class="input-control" required />
+                        </div>
+                        <div>
+                            <label class="field-label">Telefon</label>
+                            <input id="regPhone" type="tel" class="input-control" placeholder="0532..." required />
+                        </div>
+                    </div>
+                    <div class="grid-2 mt-10">
+                        <div>
+                            <label class="field-label">E-Posta</label>
+                            <input id="regEmail" type="email" class="input-control" required />
+                        </div>
+                        <div>
+                            <label class="field-label">Şifre</label>
+                            <input id="regPwd" type="password" class="input-control" minlength="4" required />
+                        </div>
+                    </div>
+                    <div class="grid-2 mt-10">
+                        <div>
+                            <label class="field-label">Araç Plakası (Opsiyonel)</label>
+                            <input id="regPlate" type="text" class="input-control" placeholder="34 ABC 12" />
+                        </div>
+                        <div>
+                            <label class="field-label">Araç Marka/Model</label>
+                            <input id="regModel" type="text" class="input-control" placeholder="Renault Megane" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-orange w-full mt-14">Hesap Oluştur &amp; Devam Et ➔</button>
+                </form>
+            </div>
+
+            <!-- ADIM 2B: ÇEKİCİ SÜRÜCÜSÜ ZORUNLU GİRİŞ KUTUSU -->
+            <div id="driverAuthModal" class="auth-modal-card hidden">
+                <div class="card-header">
+                    <h2>🚛 Çekici Sürücüsü Girişi</h2>
+                    <button class="btn-ghost" onclick="backToRoleSelection()">← Geri</button>
+                </div>
+                <p style="font-size:0.83rem;color:#64748b;margin-bottom:14px;">
+                    Çekici sürücü ekranına erişmek için kayıtlı e-posta, telefon veya çekici plakanız ve şifrenizle giriş yapmanız zorunludur.
+                </p>
+                <form onsubmit="handleDriverLogin(event)">
+                    <div>
+                        <label class="field-label">E-Posta / Telefon / Çekici Plakası</label>
+                        <input id="drvLoginId" type="text" class="input-control" placeholder="E-posta adresiniz, telefonunuz veya çekici plakanız" required />
+                    </div>
+                    <div class="mt-10">
+                        <label class="field-label">Sürücü Şifresi</label>
+                        <input id="drvLoginPwd" type="password" class="input-control" placeholder="••••••" required />
+                    </div>
+                    <button type="submit" class="btn-navy w-full mt-14">Sürücü Paneline Giriş Yap ➔</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="portal-footer">
+        <a href="tel:+905456602559" class="admin-link-btn">📞 7/24 Acil Telefonla Çekici Hattı: 0545 660 25 59</a>
+        <div style="margin-top:8px;font-size:0.76rem;color:#cbd5e1;">
+            <a href="https://lineassist.com.tr" target="_blank" rel="noopener" style="color:#ff9452;text-decoration:none;font-weight:700;">lineassist.com.tr</a> • Sürüm v1.1.2
+        </div>
+    </footer>
+
+    <script src="/js/common.js"></script>
+    <script>
+        // Güvenlik: Admin paneli bağlantısı ana ekranda kesinlikle gösterilmez.
+        // Yalnızca yetkili yönetici Ctrl+Shift+Y kısayoluyla veya logoya 5 kez ardışık tıklayarak yönetim kapısına geçebilir.
+        let _secretTapCount = 0;
+        let _secretTapTimer = null;
+        function onLogoSecretTap() {
+            _secretTapCount++;
+            clearTimeout(_secretTapTimer);
+            if (_secretTapCount >= 5) {
+                _secretTapCount = 0;
+                window.location.href = '/admin.html';
+                return;
+            }
+            _secretTapTimer = setTimeout(() => { _secretTapCount = 0; }, 1800);
+        }
+        document.addEventListener('keydown', (ev) => {
+            if (ev.ctrlKey && ev.shiftKey && (ev.key === 'Y' || ev.key === 'y')) {
+                ev.preventDefault();
+                window.location.href = '/admin.html';
+            }
+        });
+        // Aktif oturum varsa doğrudan ilgili sayfaya yönlendir
+        document.addEventListener('DOMContentLoaded', async () => {
+            const session = LineAssistAuth.getSession();
+            if (session && LineAssistAuth.getToken()) {
+                try {
+                    const valid = await LineAssistAuth.apiFetch('/api/auth/me');
+                    redirectByRole(valid.role);
+                } catch {
+                    LineAssistAuth.clearSession();
+                }
+            }
+        });
+
+        function redirectByRole(role) {
+            if (role === 'Customer') window.location.href = '/customer.html';
+            else if (role === 'Driver') window.location.href = '/driver.html';
+            else if (role === 'Admin') window.location.href = '/admin.html';
+        }
+
+        function openAuthBox(type) {
+            document.getElementById('stepRoleSelection').classList.add('hidden');
+            document.getElementById('customerAuthModal').classList.toggle('hidden', type !== 'customer');
+            document.getElementById('driverAuthModal').classList.toggle('hidden', type !== 'driver');
+        }
+
+        function backToRoleSelection() {
+            document.getElementById('customerAuthModal').classList.add('hidden');
+            document.getElementById('driverAuthModal').classList.add('hidden');
+            document.getElementById('stepRoleSelection').classList.remove('hidden');
+        }
+
+        function switchCustomerTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.ctab === tab));
+            document.getElementById('formCustomerGuest').classList.toggle('hidden', tab !== 'guest');
+            document.getElementById('formCustomerLogin').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('formCustomerRegister').classList.toggle('hidden', tab !== 'register');
+        }
+
+        async function handleGuestSubmit(e) {
+            e.preventDefault();
+            try {
+                const res = await LineAssistAuth.apiFetch('/api/auth/customer/guest', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        fullName: document.getElementById('guestName').value,
+                        phoneNumber: document.getElementById('guestPhone').value
+                    })
+                });
+                LineAssistAuth.saveSession(res.session);
+                window.location.href = '/customer.html';
+            } catch (err) {
+                showToast('⚠️ ' + err.message);
+            }
+        }
+
+        async function handleCustomerLogin(e) {
+            e.preventDefault();
+            try {
+                const res = await LineAssistAuth.apiFetch('/api/auth/customer/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        identifier: document.getElementById('custLoginId').value,
+                        password: document.getElementById('custLoginPwd').value
+                    })
+                });
+                LineAssistAuth.saveSession(res.session);
+                window.location.href = '/customer.html';
+            } catch (err) {
+                showToast('⚠️ ' + err.message);
+            }
+        }
+
+        async function handleCustomerRegister(e) {
+            e.preventDefault();
+            try {
+                const res = await LineAssistAuth.apiFetch('/api/auth/customer/register', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        fullName: document.getElementById('regName').value,
+                        phoneNumber: document.getElementById('regPhone').value,
+                        email: document.getElementById('regEmail').value,
+                        password: document.getElementById('regPwd').value,
+                        vehiclePlate: document.getElementById('regPlate').value,
+                        vehicleModel: document.getElementById('regModel').value,
+                        vehicleType: 0
+                    })
+                });
+                LineAssistAuth.saveSession(res.session);
+                window.location.href = '/customer.html';
+            } catch (err) {
+                showToast('⚠️ ' + err.message);
+            }
+        }
+
+        async function handleDriverLogin(e) {
+            e.preventDefault();
+            try {
+                const res = await LineAssistAuth.apiFetch('/api/auth/driver/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        identifier: document.getElementById('drvLoginId').value,
+                        password: document.getElementById('drvLoginPwd').value
+                    })
+                });
+                LineAssistAuth.saveSession(res.session);
+                window.location.href = '/driver.html';
+            } catch (err) {
+                showToast('⚠️ ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

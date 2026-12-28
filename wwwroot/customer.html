@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LINE ASSIST | Müşteri Çekici Çağırma &amp; Canlı Takip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+    <!-- ÜST BAR -->
+    <header class="topbar">
+        <a href="/customer.html" class="brand-wrap">
+            <div class="logo-badge"><img src="/images/logo.png" alt="Line Assist" /></div>
+            <div class="brand-title">
+                <h1><span class="navy-text">LINE</span><span class="orange-text">ASSIST</span></h1>
+                <span class="brand-subtitle">7/24 Müşteri Yol Yardım • lineassist.com.tr • v1.1.2</span>
+            </div>
+        </a>
+        <div class="topbar-right">
+            <a href="tel:+905456602559" class="user-pill-link" style="background:#ea580c;border-color:#ea580c;" title="Doğrudan Telefonla Çekici Çağır">
+                <span>📞 0545 660 25 59</span>
+            </a>
+            <a href="/profile.html" id="customerBadge" class="user-pill-link" title="Profilimi Görüntüle ve Güncelle">
+                <span id="customerHeaderAvatar" class="header-avatar">👤</span>
+                <span id="customerHeaderName">Yükleniyor...</span>
+            </a>
+            <button class="btn-logout" onclick="LineAssistAuth.logoutAndRedirect()">Çıkış Yap</button>
+        </div>
+    </header>
+
+    <!-- ANA ÇALIŞMA ALANI -->
+    <main class="app-layout">
+        <!-- SOL PANEL -->
+        <section class="sidebar-pane">
+            <!-- KONUM SEÇMEDEN DİREKT TELEFONLA ARAMA & HIZLI ÇEKİCİ KARTI -->
+            <div class="card" style="background:linear-gradient(135deg, #06233b 0%, #0a365a 100%);color:#fff;border:2px solid #ea580c;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <div>
+                        <span style="background:#ea580c;color:#fff;font-size:0.7rem;font-weight:800;padding:3px 8px;border-radius:6px;">KONUM SEÇMEDEN DİREKT ÇAĞRI</span>
+                        <h3 style="color:#fff;font-size:1.02rem;margin-top:6px;">📞 Telefonla Hemen Çekici Çağır</h3>
+                        <p style="font-size:0.78rem;color:#cbd5e1;margin-top:3px;line-height:1.45;">
+                            Alınacak veya gidilecek konumu haritadan seçmekle uğraşmadan doğrudan <strong>0545 660 25 59</strong> hattımızı arayarak çekici talep edebilirsiniz.
+                        </p>
+                    </div>
+                    <button type="button" class="btn-orange" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-size:0.95rem;" onclick="callDirectSupportAndDispatch()">
+                        📞 0545 660 25 59 — Hemen Ara &amp; Çekici İste
+                    </button>
+                </div>
+            </div>
+
+            <!-- AKTİF ÇEKİCİ ÇAĞRISI TAKİP KARTI -->
+            <div id="activeRequestCard" class="card hidden" style="border:2px solid #ea580c;background:#fffaf6;"></div>
+
+            <!-- HARİTALI ÇEKİCİ ÇAĞIRMA FORMU -->
+            <div id="bookingFormCard" class="card">
+                <div class="card-header">
+                    <h2>🚨 Haritadan Konum Seçerek Çağır</h2>
+                </div>
+
+                <!-- KAYITLI ARAÇ SEÇİMİ VEYA MANUEL -->
+                <div id="registeredVehicleWrap" class="hidden" style="margin-bottom:10px;">
+                    <label class="field-label">Kayıtlı Araçlarım</label>
+                    <select id="savedVehiclesSelect" class="input-control" onchange="onSavedVehicleSelect()"></select>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <label class="field-label">Araç Plakası</label>
+                        <input id="vehPlate" type="text" class="input-control" placeholder="34 ABC 123" required />
+                    </div>
+                    <div>
+                        <label class="field-label">Marka &amp; Model</label>
+                        <input id="vehModel" type="text" class="input-control" placeholder="Örn: Fiat Egea" required />
+                    </div>
+                </div>
+
+                <div class="grid-2 mt-10">
+                    <div>
+                        <label class="field-label">Aracınızın Tipi</label>
+                        <select id="vehType" class="input-control" onchange="onVehicleTypeChanged()">
+                            <option value="0">Binek Otomobil (Sedan/HB)</option>
+                            <option value="1">SUV / 4x4 Arazi</option>
+                            <option value="2">Motosiklet</option>
+                            <option value="3">Hafif Ticari / Panelvan</option>
+                            <option value="4">Kamyon / Ağır Vasıta</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Arıza / Çağrı Sebebi</label>
+                        <select id="breakdownType" class="input-control" onchange="updateQuote()">
+                            <option value="0">Motor / Mekanik Arıza</option>
+                            <option value="1">Trafik Kazası</option>
+                            <option value="2">Lastik Patlaması / Yürüyen Aksam</option>
+                            <option value="3">Akü / Elektrik Arızası</option>
+                            <option value="4">Yakıt Bitmesi</option>
+                            <option value="5">Anahtar Kaybı / Kilitli Araç</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ÇEKİCİ TÜRÜ -->
+                <label class="field-label mt-12">İhtiyaç Duyulan Çekici Türü</label>
+                <div class="grid-3">
+                    <div class="truck-card selected" data-tcat="0" onclick="pickTruckCategory(0)">
+                        <span style="font-size:1.35rem;">🛻</span>
+                        <strong>Kayar Kasa</strong>
+                        <small>Otomobil &amp; SUV</small>
+                    </div>
+                    <div class="truck-card" data-tcat="1" onclick="pickTruckCategory(1)">
+                        <span style="font-size:1.35rem;">🏗️</span>
+                        <strong>Ağır Kurtarıcı</strong>
+                        <small>Ticari &amp; Vinçli</small>
+                    </div>
+                    <div class="truck-card" data-tcat="2" onclick="pickTruckCategory(2)">
+                        <span style="font-size:1.35rem;">🏍️</span>
+                        <strong>MotoRescue</strong>
+                        <small>Motosiklet</small>
+                    </div>
+                </div>
+
+                <!-- ALIŞ NOKTASI: YALNIZCA 2 SEÇENEK (Mevcut Konumum | Haritadan Seç) -->
+                <div class="loc-group mt-14">
+                    <div class="loc-group-title">
+                        <span class="pin-badge a">A</span>
+                        <span>Aracın Alınacağı Konum (Alış Noktası)</span>
+                    </div>
+                    <div class="two-choice-row">
+                        <button type="button" id="btnPickupCurrent" class="loc-option-btn" onclick="useCurrentLocationFor('pickup')">
+                            📍 Mevcut Konumum
+                        </button>
+                        <button type="button" id="btnPickupMap" class="loc-option-btn" onclick="startMapPickFor('pickup')">
+                            🗺️ Haritadan Seç
+                        </button>
+                    </div>
+                    <div id="pickupAddressDisplay" class="selected-address-bar">
+                        Henüz alış konumu seçilmedi. Yukarıdaki iki seçenekten birini kullanın.
+                    </div>
+                </div>
+
+                <!-- HEDEF NOKTASI: YALNIZCA 2 SEÇENEK (Mevcut Konumum | Haritadan Seç) -->
+                <div class="loc-group mt-10">
+                    <div class="loc-group-title">
+                        <span class="pin-badge b">B</span>
+                        <span>Aracın Çekileceği Hedef Nokta</span>
+                    </div>
+                    <div class="two-choice-row">
+                        <button type="button" id="btnDropoffCurrent" class="loc-option-btn" onclick="useCurrentLocationFor('dropoff')">
+                            📍 Mevcut Konumum
+                        </button>
+                        <button type="button" id="btnDropoffMap" class="loc-option-btn" onclick="startMapPickFor('dropoff')">
+                            🗺️ Haritadan Seç
+                        </button>
+                    </div>
+                    <div id="dropoffAddressDisplay" class="selected-address-bar">
+                        Henüz hedef nokta seçilmedi. Yukarıdaki iki seçenekten birini kullanın.
+                    </div>
+                </div>
+
+                <!-- ÖDEME VE EK SEÇENEKLER -->
+                <div class="grid-2 mt-12">
+                    <div>
+                        <label class="field-label">Ödeme Yöntemi</label>
+                        <select id="paymentMethod" class="input-control" onchange="updateQuote()">
+                            <option value="0">💳 Kredi / Banka Kartı</option>
+                            <option value="1">💵 Nakit Ödeme</option>
+                            <option value="2">🛡️ Kasko Yol Yardım</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Hizmet Önceliği</label>
+                        <select id="servicePriority" class="input-control" onchange="updateQuote()">
+                            <option value="standard">Standart Gönderim</option>
+                            <option value="express">⚡ Acil Otoyol Önceliği</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-10">
+                    <label class="field-label">Sürücüye Notunuz (Opsiyonel)</label>
+                    <input id="custNotes" type="text" class="input-control" placeholder="Örn: Sağ şeritte dörtlüler açık bekliyorum..." />
+                </div>
+
+                <!-- GOOGLE MAPS CANLI YOL SÜRESİ VE FİYAT KUTUSU -->
+                <div class="quote-banner mt-14">
+                    <div>
+                        <div style="font-size:0.73rem;color:#cbd5e1;">Google Maps Canlı Yol Süresi &amp; Mesafe</div>
+                        <strong id="quoteMetaText" style="font-size:0.88rem;display:block;margin-top:2px;">Konum seçiniz</strong>
+                        <small id="quoteSubDuration" style="font-size:0.74rem;color:#fed7aa;"></small>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:0.72rem;color:#cbd5e1;">Tahmini Ücret</div>
+                        <span id="quotePriceText" class="quote-price">-- ₺</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-orange w-full mt-14" onclick="submitTowCall()">
+                    🚨 Harita Konumuyla Çekici Çağır
+                </button>
+            </div>
+
+            <!-- GEÇMİŞ TALEPLERİM -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>📋 Geçmiş Çekici Taleplerim</h3>
+                </div>
+                <div id="pastRequestsContainer"></div>
+            </div>
+        </section>
+
+        <!-- SAĞ GOOGLE MAPS PANELİ -->
+        <section class="map-pane">
+            <div id="mapPickBanner" class="map-pick-floating hidden">
+                <span id="mapPickInstruction">Harita üzerinde noktaya tıklayın...</span>
+                <button class="btn-orange" style="padding:5px 12px;font-size:0.78rem;" onclick="cancelMapPickMode()">İptal</button>
+            </div>
+            <div id="googleMapCanvas"></div>
+        </section>
+    </main>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/customer.js"></script>
+</body>
+</html>
